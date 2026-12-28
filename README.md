@@ -1,32 +1,57 @@
-# MSIF-ResSE-CNN 论文复现材料
+# MSIF-ResSE-CNN Paper Reproduction Package
 
-论文《Transfer fault diagnosis for down-the-hole drilling rigs based on MSIF-ResSE-CNN》复现包：代码、数据集与 AMESim 仿真模型。
+Reproduction package for the paper **"Transfer fault diagnosis for down-the-hole drilling rigs based on MSIF-ResSE-CNN"**: code, datasets, and AMESim simulation models.
 
-## 仓库内容
+All files in this repository and in the release package are in English (file names, folder names, documentation, comments, log and table text).
 
-| 文件 | 说明 | 大小 |
+## Repository contents
+
+| File | Description | Size |
 | --- | --- | --- |
-| `xunengqi.ame` | AMESim 蓄能器故障仿真模型 | 8,876,032 字节 |
-| `bengxielou.ame` | AMESim 泵内部泄漏故障仿真模型 | 9,075,712 字节 |
+| `accumulator_fault.ame` | AMESim accumulator fault simulation model (classes 3–4: accumulator precharge 10 bar / 2 bar) | 8,876,032 bytes |
+| `pump_internal_leakage.ame` | AMESim pump internal leakage fault simulation model (classes 0–2: pump orifice 0 / 1 / 2 mm) | 9,075,712 bytes |
+| `README.md` | This file | – |
 
-## 论文复现上传包（Release v1.0）
+## Reproduction upload package (Release v1.0)
 
-原文件 `MSIF_论文复现_E盘上传包.zip`（261,645,123 字节，SHA-256 `4334B7FE255DF1F5F934FD6832033A1807C1803B426B77B47C57921FA3EA2B46`）因体积超过 GitHub 单文件限制，已按 60 MiB 切分为 5 个分卷放在 Release 附件中：
+The complete upload package `MSIF_reproduction_package.zip` (260,748,921 bytes, SHA-256 `7a149e1857e856fa36e02f72741a5881166690931404f9c3a348c7d6468beeaa`) exceeds the GitHub single-file size limit, so it is split at 60 MiB into 5 volume parts attached to Release `v1.0`:
 
-- `MSIF_reproduction_package.zip.part1` ~ `part5`
+- `MSIF_reproduction_package.zip.part1` (62,914,560 bytes)
+- `MSIF_reproduction_package.zip.part2` (62,914,560 bytes)
+- `MSIF_reproduction_package.zip.part3` (62,914,560 bytes)
+- `MSIF_reproduction_package.zip.part4` (62,914,560 bytes)
+- `MSIF_reproduction_package.zip.part5` (9,090,681 bytes)
 
-合并还原：
+### Merging the parts
 
 **Windows PowerShell**
+
 ```powershell
-$out = [IO.File]::Create("$PWD\MSIF_论文复现_E盘上传包.zip")
-1..5 | ForEach-Object { $in = [IO.File]::OpenRead("$PWD\MSIF_reproduction_package.zip.part$_"); $in.CopyTo($out); $in.Close() }
+$out = [IO.File]::Create("$PWD\MSIF_reproduction_package.zip")
+1..5 | ForEach-Object {
+    $in = [IO.File]::OpenRead("$PWD\MSIF_reproduction_package.zip.part$_")
+    $in.CopyTo($out)
+    $in.Close()
+}
 $out.Close()
 ```
 
 **Linux / macOS**
+
 ```bash
-cat MSIF_reproduction_package.zip.part{1..5} > MSIF_论文复现_E盘上传包.zip
+cat MSIF_reproduction_package.zip.part{1..5} > MSIF_reproduction_package.zip
 ```
 
-合并后 SHA-256 应与上面一致，解压后包含：复现代码（`run_experiments.py`、`src/` 等）、`README_从这里开始.md`、`dataset.zip`（源域数据集，约 49.85 MB）、`60s数据集.zip`（目标域 60 s 数据集，约 199.53 MB）。
+After merging, the SHA-256 of the archive must equal `7a149e1857e856fa36e02f72741a5881166690931404f9c3a348c7d6468beeaa`.
+
+### Archive structure
+
+After extraction, the archive contains the folder `MSIF_reproduction_package/`:
+
+- `README_START_HERE.md` – running instructions and mapping between code and manuscript sections
+- `run_experiments.py`, `prepare_data.py`, `export_paper.py`, `sensor_importance.py`, `describe_datasets.py`, `robustness_eval.py`, `verify_data.py`, `self_test.py`, `summarize_results.py`, `verified_results.py`, `paths.py`, `src/` – reproduction code
+- `run_windows.cmd`, `requirements.txt` – Windows launcher and dependencies
+- `dataset.zip` – source-domain dataset (CSV files under `dataset/{FS1,FS2,PS1,PS2,PS3}/{Normal,Minor_Leakage,Severe_Leakage}/`, 11,025 files, 5 channels)
+- `dataset_60s.zip` – target-domain 60 s simulation dataset (`X.npy`, `y.npy`, `meta.csv`, `class_map.json`, `samples_stats.csv`, `summary_60s_dataset.xlsx`, `README.txt`, `run_log.txt`, and the 6:2:2 split arrays)
+
+The running instructions state the required steps before training. Note that the upload package does not include model training or testing logs, result directories, or model weights; the only log file is the data-generation progress log `run_log.txt` inside `dataset_60s.zip`, kept as data provenance.
